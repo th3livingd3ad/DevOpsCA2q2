@@ -1,1 +1,2 @@
-echo ca2 bash CI s/w from Pearse hope it works
+#! /bin/bash
+echo "ca2 bash CI s/w from Pearse hope it works"
