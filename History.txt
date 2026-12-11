@@ -1,0 +1,638 @@
+    1  gh issue create --title "do lab9" --label EPIC --assignee @me --body "Epic covering all lab9 tasks"
+    2  gh issue create --title "create validate-data script" --label enhancement --assignee @me --body "Part of #1"
+    3  cat > validate-data.sh << 'EOF'
+    4  #!/bin/bash
+    5  # Usage: ./validate-data.sh "name" "mobile"
+    6  NAME="$1"
+    7  MOBILE="$2"
+    8  MAX_NAME=15
+    9  MAX_MOBILE=10
+   10  if [ ${#NAME} -le $MAX_NAME ] && [ ${#MOBILE} -le $MAX_MOBILE ]; then
+   11    echo PASS
+   12  else
+   13    echo FAIL
+   14  fi
+   15  EOF
+   16  chmod +x validate-data.sh
+   17  ./validate-data.sh "John" "0871234567"  
+   18  ./validate-data.sh "Alexandra Johnson" "0871234567" 
+   19  ./validate-data.sh "John" "08712345678"    
+   20  gh issue create --title "create yaml test script" --label enhancement --assignee @me --body "Part of #1"
+   21  mkdir -p .github/workflows
+   22  cat > .github/workflows/basictests.yml << 'EOF'
+   23  name: lab9 basic tests
+   24  on:
+   25    push:
+   26      branches: [ main ]
+   27  jobs:
+   28    lab9-basic-tests:
+   29      runs-on: ubuntu-latest
+   30      steps:
+   31        - name: Check out code
+   32          uses: actions/checkout@v4
+   33        - name: Test 1 - valid name and mobile
+   34          run: bash validate-data.sh "John" "0871234567"
+   35        - name: Test 2 - name too long
+   36          run: bash validate-data.sh "Alexandra Johnson" "0871234567"
+   37        - name: Test 3 - mobile too long
+   38          run: bash validate-data.sh "John" "08712345678"
+   39  EOF
+   40  cat .github/workflows/basictests.yml
+   41  clear
+   42  git add .
+   43  git commit -m "Add validate-data script and basictests workflow (#2 #3)"
+   44  git branch -M main
+   45  git push -u origin main
+   46  gh repo view --web
+   47  gh run list 
+   48  gh run view  
+   49  clear
+   50  gh issue close 2 --comment "Script created and tested"
+   51  gh issue close 3 --comment "Workflow created and running"
+   52  gh issue list --state all
+   53  gh issue create --title "create lab9 project view" --label enhancement --assignee @me --body "Part of #1"
+   54  gh project create --owner @me --title lab9
+   55  gh project list --owner @me
+   56  gh project link 1 --owner @me --repo lab9
+   57  for i in 1 2 3 4; do   gh project item-add 1 --owner @me --url https://github.com/$(gh api user -q .login)/lab9/issues/$i; done
+   58  gh auth status
+   59  gh project list --owner @me
+   60  cd ~/lab9
+   61  gh project link 7 --owner @me
+   62  gh project link 7 --owner th3livingd3ad --repo lab9
+   63  for i in 1 2 3 4; do   gh project item-add 7 --owner th3livingd3ad --url https://github.com/th3livingd3ad/lab9/issues/$i; done
+   64  gh project item-list 7 --owner th3livingd3ad
+   65  gh issue close 4 --comment "Project view created"
+   66  clear
+   67  gh issue create --title "create test branch" --label enhancement --assignee @me --body "Part of #1"
+   68  git checkout -b test
+   69  sed -i 's/MAX_NAME=15/MAX_NAME=20/' validate-data.sh
+   70  grep MAX_NAME validate-data.sh
+   71  git add validate-data.sh
+   72  git commit -m "Increase max name length to 20 (#5)"
+   73  git push -u origin test
+   74  gh run list
+   75  clear
+   76  sed -i 's/branches: \[ main \]/branches: [ main, test ]/' .github/workflows/basictests.yml
+   77  grep branches .github/workflows/basictests.yml
+   78  git add .github/workflows/basictests.yml
+   79  git commit -m "Run workflow on main and test branches (#5)"
+   80  git push
+   81  gh run list --branch test
+   82  gh run view --log
+   83  clear
+   84  history > history.txt
+   85  nano history.txt
+   86  history > history.txt
+   87  nano history.txt
+   88  history | awk '$1 > 500' > history.txt
+   89  head history.txt
+   90  nano history.txt
+   91  history | grep -E 'gh |git |lab9|validate|basictests|mkdir|chmod|sed|nano|cat >' > history.txt
+   92  git add history.txt
+   93  git commit -m "Add lab9 command history"
+   94  git push 
+   95  clear
+   96  git checkout main
+   97  git pull
+   98  git merge test
+   99  git push
+  100  gh run list
+  101  gh issue close 5 --comment "test branch created, merged to main"
+  102  gh issue close 1 --comment "All lab9 tasks complete"
+  103  gh issue list --state all
+  104  clear
+  105  cd ..
+  106  ls
+  107  tar xvf doc.tar
+  108  ls 
+  109  cd ~/docker-bash
+  110  cat dockerfile
+  111  cat hellow.sh
+  112  docker build -t bash .
+  113  docker run -t bash
+  114  clear
+  115  cd ~/docker-your-bash
+  116  cp ../docker-bash/dockerfile .
+  117  sed -i 's/hellow.sh/urhello.sh/g' dockerfile
+  118  cat dockerfile
+  119  docker build -t ur-bash .
+  120  docker run -t ur-bash
+  121  docker images
+  122  ls -la ~/docker-your-bash
+  123  clear
+  124  sed -i 's/urhello.sh/urhellow.sh/g' dockerfile
+  125  cat dockerfile
+  126  docker build -t ur-bash .
+  127  docker run -t ur-bash
+  128  docker images
+  129  clear
+  130  cd ~/docker-py2test
+  131  cat dockerfile main.py
+  132  docker build -t py2test .
+  133  docker run -t py2test
+  134  clear
+  135  cd ~/docker-py3test
+  136  ls -la 
+  137  cat main.py 
+  138  cp ../docker-py2test/dockerfile .
+  139  grep FROM dockerfile
+  140  sed -i 's/^FROM python:2[.0-9]*/FROM python:3/' dockerfile
+  141  grep FROM dockerfile 
+  142  docker build -t py3test .
+  143  docker run -t py3test 
+  144  docker ps -a  
+  145  docker images
+  146  clear
+  147  docker run -it ubuntu bash
+  148  docker ps -a
+  149  docker start be204fb60ccb
+  150  cd ..
+  151  mkdir lab11
+  152  cd lab11
+  153  git init -b main
+  154  git remote add origin https://github.com/th3livingd3ad/lab11.git
+  155  cat > index.html <<'EOF'
+  156  <!DOCTYPE html>
+  157  <html lang="en">
+  158    <head>
+  159      <meta charset="utf-8">
+  160      <title>Lab11 CD</title>
+  161    </head>
+  162    <body>
+  163      <h1>Hello from CD lab</h1>
+  164      <p>Deployed to GitHub Pages by GitHub Actions.</p>
+  165    </body>
+  166  </html>
+  167  EOF
+  168  mkdir -p .github/workflows
+  169  cat > .github/workflows/cicd.yml <<'EOF'
+  170  name: cicd
+  171  on:
+  172    push:
+  173      branches: [main]
+  174    workflow_dispatch:
+  175  permissions:
+  176    contents: read
+  177    pages: write
+  178    id-token: write
+  179  concurrency:
+  180    group: pages
+  181    cancel-in-progress: false
+  182  jobs:
+  183    ci-test:
+  184      runs-on: ubuntu-latest
+  185      steps:
+  186        - name: Checkout code
+  187          uses: actions/checkout@v4
+  188        - name: Set up Node
+  189          uses: actions/setup-node@v4
+  190          with:
+  191            node-version: 20
+  192        - name: Install html-validate
+  193          run: npm install -g html-validate
+  194        - name: Validate HTML files
+  195          run: html-validate "**/*.html"
+  196    cd-deploy:
+  197      needs: ci-test
+  198      runs-on: ubuntu-latest
+  199      environment:
+  200        name: github-pages
+  201        url: ${{ steps.deployment.outputs.page_url }}
+  202      steps:
+  203        - name: Checkout code
+  204          uses: actions/checkout@v4
+  205        - name: Configure Pages
+  206          uses: actions/configure-pages@v5
+  207        - name: Upload site
+  208          uses: actions/upload-pages-artifact@v3
+  209          with:
+  210            path: .
+  211        - name: Deploy to GitHub Pages
+  212          id: deployment
+  213          uses: actions/deploy-pages@v4
+  214  EOF
+  215  clear
+  216  git add .
+  217  git commit -m "cicd v1"
+  218  git push -u origin main
+  219  cat > index.html <<'EOF'
+  220  <!DOCTYPE html>
+  221  <html lang="en">
+  222    <head>
+  223      <meta charset="utf-8">
+  224      <title>Lab11 CD</title>
+  225    </head>
+  226    <body>
+  227      <h1>Hello from CD lab</h2>
+  228      <p>Deployed to GitHub Pages by GitHub Actions.</p>
+  229    </body>
+  230  </html>
+  231  EOF
+  232  git add index.html
+  233  git commit -m "cicd v2"
+  234  git push
+  235  cat > index.html <<'EOF'
+  236  <!DOCTYPE html>
+  237  <html lang="en">
+  238    <head>
+  239      <meta charset="utf-8">
+  240      <title>Lab11 CD</title>
+  241    </head>
+  242    <body>
+  243      <h1>Hello from CD lab</h1>
+  244      <p>Deployed to GitHub Pages by GitHub Actions.</p>
+  245    </body>
+  246  </html>
+  247  EOF
+  248  git add index.html
+  249  git commit -m "cicd-v3"
+  250  git push
+  251  git add index.html
+  252  git commit -m "cicd v3"
+  253  git push
+  254  cat > .github/workflows/cicd.yml <<'EOF'
+  255  name: cicd
+  256  on:
+  257    push:
+  258      branches: [main]
+  259      paths:
+  260        - '**.html'
+  261    workflow_dispatch:
+  262  permissions:
+  263    contents: read
+  264    pages: write
+  265    id-token: write
+  266  concurrency:
+  267    group: pages
+  268    cancel-in-progress: false
+  269  jobs:
+  270    ci-test:
+  271      runs-on: ubuntu-latest
+  272      steps:
+  273        - name: Checkout code
+  274          uses: actions/checkout@v4
+  275        - name: Set up Node
+  276          uses: actions/setup-node@v4
+  277          with:
+  278            node-version: 20
+  279        - name: Install html-validate
+  280          run: npm install -g html-validate
+  281        - name: Validate HTML files only
+  282          run: html-validate "**/*.html"
+  283    cd-deploy:
+  284      needs: ci-test
+  285      runs-on: ubuntu-latest
+  286      environment:
+  287        name: github-pages
+  288        url: ${{ steps.deployment.outputs.page_url }}
+  289      steps:
+  290        - name: Checkout code
+  291          uses: actions/checkout@v4
+  292        - name: Configure Pages
+  293          uses: actions/configure-pages@v5
+  294        - name: Upload site
+  295          uses: actions/upload-pages-artifact@v3
+  296          with:
+  297            path: .
+  298        - name: Deploy to GitHub Pages
+  299          id: deployment
+  300          uses: actions/deploy-pages@v4
+  301  EOF
+  302  cat > .github/workflows/bash-ci.yml <<'EOF'
+  303  name: bash-ci
+  304  on:
+  305    push:
+  306      paths:
+  307        - '**.sh'
+  308    workflow_dispatch:
+  309  jobs:
+  310    shellcheck:
+  311      runs-on: ubuntu-latest
+  312      steps:
+  313        - name: Checkout code
+  314          uses: actions/checkout@v4
+  315        - name: Run shellcheck on .sh files only
+  316          run: |
+  317            shellcheck --version
+  318            find . -type f -name "*.sh" -not -path "./.git/*" -print0 | xargs -0 shellcheck
+  319  EOF
+  320  git add .github/workflows/cicd.yml .github/workflows/bash-ci.yml
+  321  git commit -m "split html and bash ci"
+  322  git push
+  323  cat > hello.sh <<'EOF'
+  324  if [ $# == 1 ]
+  325  then
+  326          echo hi $1
+  327  else
+  328          echo need name as param
+  329  fi
+  330  EOF
+  331  git add hello.sh
+  332  git commit -m "bash file v1"
+  333  git push
+  334  cat > hello.sh <<'EOF'
+  335  #!/bin/bash
+  336  if [ $# -eq 1 ]
+  337  then
+  338          echo "hi $1"
+  339  else
+  340          echo "need name as param"
+  341  fi
+  342  EOF
+  343  chmod +x hello.sh
+  344  ./hello.sh          # need name as param
+  345  ./hello.sh Sam      # hi Sam
+  346  git add hello.sh
+  347  git commit -m "bash file v2"
+  348  git push
+  349  cat > hello.sh <<'EOF'
+  350  #!/bin/bash
+  351  if [ $# -eq 1 ]
+  352  then
+  353          echo "hello there $1"
+  354  else
+  355          echo "need name as param"
+  356  fi
+  357  EOF
+  358  cat > index.html <<'EOF'
+  359  <!DOCTYPE html>
+  360  <html lang="en">
+  361    <head>
+  362      <meta charset="utf-8">
+  363      <title>Lab11 CD</title>
+  364    </head>
+  365    <body>
+  366      <h1>Hello from CD lab - both files edited</h1>
+  367      <p>Deployed to GitHub Pages by GitHub Actions.</p>
+  368    </body>
+  369  </html>
+  370  EOF
+  371  git add hello.sh index.html
+  372  git commit -m "edit both test"
+  373  git push
+  374  cd ~/devopsTest/test1
+  375  ls
+  376  cd devopsTest
+  377  mkdir ~/devopsTest/test1
+  378  mkdir devopsTest
+  379  cd devops
+  380  cd ..
+  381  cd devopsTest
+  382  ls
+  383  mkdir test1
+  384  cd test1
+  385  ls
+  386  cat greet.sh
+  387  nano greet.sh
+  388  chmod +x greet.sh
+  389  cat greet.sh
+  390  bash greet.sh
+  391  git status
+  392  t branch -M main 
+  393  git branch -M main
+  394  git remote add origin https://github.com/th3livingd3ad/devopsTest1.git
+  395  git remote set-url origin https://github.com/th3livingd3ad/devopsTest1.git
+  396  ls
+  397  git init
+  398  git remote set-url origin https://github.com/th3livingd3ad/devopsTest1.git
+  399  git remote add origin https://github.com/th3livingd3ad/devopsTest1.git
+  400  git status
+  401  git add . 
+  402  git push -u origin main 
+  403  git push
+  404  git push --set-upstream origin main
+  405  git remote -v
+  406  git commit -m "First push"
+  407  git push
+  408  git push --set-upstream origin main
+  409  nano greet.sh
+  410  git add .
+  411  git commit "all caps"
+  412  git commit -m  "all caps"
+  413  git push
+  414  git log --oneline
+  415  git remote -v
+  416  cd ..
+  417  git clone https://github.com/th3livingd3ad/lab9test.git
+  418  ls
+  419  cd Lab
+  420  cd lab9test
+  421  nano check-user.sh
+  422  chmod +x check-user.sh
+  423  bash check-user.sh pearse 30
+  424  cat check-suer.sh
+  425  cat check-user.sh
+  426  nano check-suer.sh
+  427  ls
+  428  nano check-user.sh
+  429  chmod +x check-user.sh
+  430  bash check-user.sh pearse 30
+  431  nano basictests.yml
+  432  chmod +x basictests.yml
+  433  git init
+  434  git add .
+  435  git remote set-url origin https://github.com/th3livingd3ad/lab9test.git
+  436  git commit -m "yaml file"
+  437  git push
+  438  cd .github/workflows
+  439  cd github
+  440  ls
+  441  mkdir github
+  442  cd github
+  443  mkdir workflow
+  444  cd workflow
+  445  nano basictests.yml
+  446  chmod +x basictests.yml
+  447  git commit -m "yaml file"
+  448  git add .
+  449  git commit -m "yaml file"
+  450  git push
+  451  ls
+  452  cd ..
+  453  mkdir workflows
+  454  cd workflows
+  455  ls
+  456  lab 11 
+  457  cd lab11
+  458  ls
+  459  cat hello.sh
+  460  cd..
+  461  cd ..
+  462  ls
+  463  cd geon_sk_suresh/
+  464  cd devopsTest
+  465  ls
+  466  cd test1
+  467  ls
+  468  cd ..
+  469  cd lab9test
+  470  ls
+  471  cat check-user.sh
+  472  cd ..
+  473  cd..
+  474  cd ..
+  475  git clone git@github.com:pearse1104/devopsCA2q1.git
+  476  ls
+  477  cd devopCA2q1
+  478  cd devopsCA2q1/
+  479  ls
+  480  cat cicd.yml
+  481  ls
+  482  mkdir -p .github/workflow/cicd.yml
+  483  ls
+  484  mkdir github
+  485  ls
+  486  cd github
+  487  mkdir workflows
+  488  cd workflows/
+  489  nano cicd.yml
+  490  cat cicd.yml
+  491  cd .
+  492  cd ..
+  493  ls
+  494  git init
+  495  git add github
+  496  git status
+  497  git add inde.html
+  498  git add index.html
+  499  git status
+  500  git remote set-url origin https://github.com/th3livingd3ad/DevOpsCA2q1.git
+  501  git reote-v
+  502  git remote -v
+  503  git push
+  504  git add .
+  505  git show
+  506  ls
+  507  git init
+  508  git add .
+  509  git commit -m "push yaml"
+  510  git status
+  511  git push
+  512  ls
+  513  cat cicd.yml
+  514  git pull
+  515  ls
+  516  cd github
+  517  ls
+  518  git pull
+  519  ls
+  520  cd workflows
+  521  ls
+  522  nano cicd.yml
+  523  cat cicd.yml
+  524  nano cicd.yml
+  525  cat cicd.yml
+  526  git add .
+  527  ls
+  528  cd ..
+  529  git init
+  530  git add .
+  531  git commit -m "edit html"
+  532  git push
+  533  ls
+  534  cd github
+  535  cd workflows/
+  536  nano cicd.yml 
+  537  cat cicd.yml 
+  538  git init 
+  539  git add
+  540  git add .
+  541  git commit -m "another html edit"
+  542  git push
+  543  cd ..
+  544  cd cdcdcd 
+  545  cd
+  546  ls
+  547  cd devopsCA2q1/
+  548  ls
+  549  git init
+  550  git add .
+  551  git commit -m "html edit"
+  552  git push
+  553  ls
+  554  cd github
+  555  cd workflows/
+  556  ls
+  557  nano cicd.yml
+  558  ls
+  559  cd ..
+  560  git add .
+  561  git push
+  562  ls
+  563  git push
+  564  git pull
+  565  ls
+  566  git init
+  567  git add .
+  568  git commit -m "html edits"
+  569  git push
+  570  git pull
+  571  git push
+  572  ls
+  573  nano indx.html
+  574  whoami > me.txt
+  575  ls
+  576  history > history.txt
+  577  git init
+  578  git add .
+  579  git commit -m "commands added"
+  580  git push
+  581  git pull
+  582  git config pull.ff only
+  583  git config pull.rebase false
+  584  git push
+  585  git pull
+  586  git rebase
+  587  ls
+  588  git push
+  589  cd ..
+  590  git clone git@github.com:pearse1104/devopsCA2q2.git
+  591  ls
+  592  cd devopsCA2q2
+  593  ls
+  594  mkdir -p .github/workflows/bash-ci.yml
+  595  ls
+  596  git remote set-url origin https://github.com/th3livingd3ad/DevOpsCA2q2.git
+  597  git init
+  598  git add . 
+  599  git commit -m "added"
+  600  git push
+  601  git pull
+  602  ls
+  603  git diff
+  604  ls
+  605  git pull
+  606  ls
+  607  nano hello.sh
+  608  git init
+  609  git add .
+  610  git commit "hope it works"
+  611  git commit -m "hope it works"
+  612  git push
+  613  nano hello.sh
+  614  chmod +x hello.sh
+  615  bash hello.sh
+  616  git init
+  617  git add .
+  618  git commit -m "bash file changed"
+  619  git push
+  620  git pull
+  621  git switch BASH-CI
+  622  git checkout -b BASH-CI
+  623  ls
+  624  nano hello.sh
+  625  git init
+  626  git add .
+  627  git commit "from another branch"
+  628  git commit -m "from another branch"
+  629  git push
+  630  git push --set-upstream origin BASH-CI
+  631  git checkout main
+  632  git merge BASH-CI
+  633  git push origin main
+  634  git init
+  635  git add .
+  636  git push
+  637  whoami > Me.txt
+  638  history > History.txt
