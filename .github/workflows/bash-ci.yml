@@ -2,7 +2,7 @@ name: devops ca2 q2
 
 on:
   push:
-    branches: [ main ]
+    branches: [ BASH-CI ]
     paths:
       - '**.sh' # Only triggers if an SH file is added or modified
 
